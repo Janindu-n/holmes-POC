@@ -18,6 +18,12 @@ export default function Login() {
     setLoading(true);
     setError('');
 
+    if (!auth) {
+      setError('Authentication service is unavailable. Please check your configuration.');
+      setLoading(false);
+      return;
+    }
+
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/dashboard');
