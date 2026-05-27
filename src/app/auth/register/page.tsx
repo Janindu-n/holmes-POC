@@ -20,10 +20,25 @@ function RegisterForm() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Security: Validate password length
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      return;
+    }
+
+    // Security: Whitelist allowed roles to prevent privilege escalation
+    const allowedRoles = ['client', 'specialist'];
+    const sanitizedRole = allowedRoles.includes(role) ? role : 'client';
+
     setLoading(true);
     setError('');
 
     try {
+      if (!auth || !db) {
+        throw new Error('Authentication service is currently unavailable. Please try again later.');
+      }
+
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: name });
 
@@ -32,7 +47,7 @@ function RegisterForm() {
         uid: userCredential.user.uid,
         name,
         email,
-        role,
+        role: sanitizedRole,
         createdAt: new Date().toISOString(),
       });
 
