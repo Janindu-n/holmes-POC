@@ -1,0 +1,3 @@
+## 2026-05-27 - Optimized Landing Page Scroll Performance
+**Learning:** Using React state (`useState`) to drive high-frequency UI updates like scroll-parallax effects triggers full component re-renders on every scroll tick. Even in React 19, this reconciliation overhead is measurable and can lead to main-thread congestion and jank.
+**Action:** Use `useRef` for direct DOM manipulation and `requestAnimationFrame` for updates. Throttling updates to the browser's refresh rate and bypassing the React render cycle reduces re-renders to zero during scrolling. Complement with `will-change` to promote elements to the GPU.
