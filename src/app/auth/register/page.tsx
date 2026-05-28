@@ -10,7 +10,10 @@ import { auth, db } from '@/lib/firebase';
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') || 'client';
+
+  // Whitelist roles to prevent unauthorized role assignment via URL parameters
+  const rawRole = searchParams.get('role');
+  const role = (rawRole === 'specialist' || rawRole === 'client') ? rawRole : 'client';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +23,19 @@ function RegisterForm() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Security: Ensure Firebase services are initialized
+    if (!auth || !db) {
+      setError('Authentication service is unavailable. Please check your configuration.');
+      return;
+    }
+
+    // Security: Enforce minimum password length
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long for better security');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
