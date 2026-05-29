@@ -1,0 +1,3 @@
+## 2026-05-27 - Eliminated scroll-triggered re-renders on Home page
+**Learning:** Using `useState` to drive scroll-based animations (like parallax or opacity fades) in React 19/Next.js 16 is a major performance anti-pattern. Every scroll event triggers a React reconciliation cycle, leading to dozens of unnecessary re-renders per second, which can cause frame drops and battery drain even if the UI looks smooth.
+**Action:** Always prefer `useRef` for direct DOM manipulation and `requestAnimationFrame` for high-frequency visual updates. Ensure event listeners are `{ passive: true }` and use CSS `will-change` to leverage GPU acceleration.
