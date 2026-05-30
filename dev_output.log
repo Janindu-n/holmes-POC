@@ -1,0 +1,8 @@
+▲ Next.js 16.1.6 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.2:3000
+
+✓ Starting...
+✓ Ready in 1871ms
+ GET /dashboard 200 in 3.4s (compile: 2.4s, render: 945ms)
+ GET /auth/login 200 in 214ms (compile: 161ms, render: 53ms)
