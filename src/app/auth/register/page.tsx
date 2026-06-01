@@ -10,7 +10,9 @@ import { auth, db } from '@/lib/firebase';
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') || 'client';
+  // Role whitelist to prevent privilege escalation via URL parameters
+  const rawRole = searchParams.get('role');
+  const role = (rawRole === 'client' || rawRole === 'specialist') ? rawRole : 'client';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -20,6 +22,17 @@ function RegisterForm() {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      return;
+    }
+
+    if (!auth || !db) {
+      setError('Authentication service is currently unavailable. Please try again later.');
+      return;
+    }
+
     setLoading(true);
     setError('');
 
@@ -38,7 +51,12 @@ function RegisterForm() {
 
       router.push('/dashboard');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create an account');
+      const error = err as { code?: string; message?: string };
+      if (error.code === 'auth/email-already-in-use') {
+        setError('This email is already in use');
+      } else {
+        setError(error.message || 'Failed to create an account');
+      }
     } finally {
       setLoading(false);
     }
