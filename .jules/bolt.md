@@ -1,0 +1,3 @@
+## 2026-05-31 - Scroll Performance Anti-Pattern
+**Learning:** Using `useState` to track high-frequency events like `scroll` in the root component of a page causes the entire page to re-render on every scroll pixel, leading to massive reconciliation overhead and jank.
+**Action:** Move scroll-linked animations to `useRef` and direct DOM manipulation wrapped in `requestAnimationFrame`. Always include `{ passive: true }` for scroll listeners and use `will-change` CSS properties to leverage GPU acceleration. Ensure `cancelAnimationFrame` is called on cleanup to prevent memory leaks and unexpected behavior.
