@@ -10,7 +10,10 @@ import { auth, db } from '@/lib/firebase';
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') || 'client';
+
+  // Whitelist allowed roles to prevent privilege escalation via URL parameters
+  const rawRole = searchParams.get('role');
+  const role = (rawRole === 'client' || rawRole === 'specialist') ? rawRole : 'client';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,7 +26,18 @@ function RegisterForm() {
     setLoading(true);
     setError('');
 
+    // Minimum password length enforcement for better account security
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      setLoading(false);
+      return;
+    }
+
     try {
+      if (!auth) {
+        throw new Error('Authentication service is unavailable');
+      }
+
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: name });
 
@@ -38,7 +52,9 @@ function RegisterForm() {
 
       router.push('/dashboard');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create an account');
+      // Log detailed error for debugging but show a safe message to the user
+      console.error('Registration error:', err);
+      setError('Registration is currently unavailable. Please try again later.');
     } finally {
       setLoading(false);
     }
