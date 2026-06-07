@@ -1,0 +1,3 @@
+## 2026-05-31 - Scroll-linked animations via React state
+**Learning:** Using `useState` to track `window.scrollY` for parallax or fade effects causes the entire component to re-render on every scroll event (dozens of times per second). This leads to high CPU usage and potential jank as React reconciles the entire virtual DOM tree.
+**Action:** Use `useRef` to store the animation target and `requestAnimationFrame` within a scroll listener to apply styles directly to the DOM element. Combine with `will-change` for GPU acceleration and `{ passive: true }` on the event listener for optimal scroll performance.
