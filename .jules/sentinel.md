@@ -1,0 +1,4 @@
+## 2026-05-31 - Privilege Escalation in Registration and Missing Dashboard Auth Guard
+**Vulnerability:** User roles were sourced directly from URL query parameters without validation, allowing users to register with any role (e.g., 'admin'). Additionally, the dashboard was accessible without authentication.
+**Learning:** Sourcing authorization data (roles) from client-controlled inputs (URL parameters) without server-side or strict client-side whitelisting creates a privilege escalation risk. Client-side routes also need explicit authentication guards to prevent unauthorized access to sensitive pages.
+**Prevention:** Always whitelist allowed values for sensitive parameters sourced from the client. Implement a 'fail-secure' posture by adding authentication guards to all protected routes, ensuring users are redirected to login if a session is not active or if the auth service is unavailable.
