@@ -62,7 +62,8 @@ export default function JobsPage() {
     });
 
     return () => unsubscribeJobs();
-  }, [userProfile]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userProfile?.uid, userProfile?.role]);
 
   if (loading) {
     return (
