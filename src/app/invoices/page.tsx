@@ -15,7 +15,7 @@ export default function InvoicesPage() {
 
   useEffect(() => {
     if (!auth) {
-      setLoading(false);
+      setTimeout(() => setLoading(false), 0);
       return;
     }
 
