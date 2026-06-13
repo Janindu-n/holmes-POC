@@ -1,0 +1,3 @@
+## 2025-05-15 - [Scroll Animation Optimization]
+**Learning:** High-frequency events like 'scroll' that update React state (e.g., scrollY) cause excessive re-renders (dozens per second), impacting performance on complex pages. Direct DOM manipulation via `useRef` and `requestAnimationFrame` is significantly more efficient for scroll-linked effects as it bypasses the entire React reconciliation process.
+**Action:** Use `useRef` for elements targeted by scroll animations and update their styles directly in a `requestAnimationFrame` loop, ensuring to include cleanup with `cancelAnimationFrame`. Always use `{ passive: true }` for scroll event listeners.
