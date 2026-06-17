@@ -1,0 +1,3 @@
+## 2025-05-15 - Optimize hero scroll animation in src/app/page.tsx
+**Learning:** Profiling the home page showed that scroll events triggered approx. 96 React re-renders per scroll sequence due to `useState` being used for scroll position. Implementing direct DOM manipulation with `useRef` and `requestAnimationFrame` reduced scroll-triggered re-renders to zero.
+**Action:** For scroll-linked animations or other high-frequency event-driven UI updates, prefer direct DOM manipulation via refs and `requestAnimationFrame` over React state to maintain 60fps and avoid expensive component tree re-renders. Always remove conflicting CSS transitions when switching to JS-driven animations to prevent jitter.
