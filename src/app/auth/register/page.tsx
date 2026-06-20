@@ -23,6 +23,21 @@ function RegisterForm() {
     setLoading(true);
     setError('');
 
+    // Security check: Validate role
+    const allowedRoles = ['client', 'specialist'];
+    if (!allowedRoles.includes(role)) {
+      setError('Invalid account type requested.');
+      setLoading(false);
+      return;
+    }
+
+    // Security check: Password strength
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: name });
@@ -38,7 +53,9 @@ function RegisterForm() {
 
       router.push('/dashboard');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create an account');
+      // Security: Sanitize error messages to prevent leaking internal details
+      console.error('Registration error:', err);
+      setError('Failed to create account. Please ensure your email is valid and not already in use.');
     } finally {
       setLoading(false);
     }
