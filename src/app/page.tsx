@@ -1,21 +1,62 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import Link from 'next/link';
 
 export default function Home() {
-  const [scrollY, setScrollY] = useState(0);
+  const heroRef = React.useRef<HTMLDivElement>(null);
+  const requestRef = React.useRef<number | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    /**
+     * BOLT PERFORMANCE OPTIMIZATION:
+     * This effect implements a high-performance scroll-linked animation for the hero section.
+     *
+     * WHY:
+     * Using standard React state (useState) to track scroll position would cause the entire
+     * Home component to re-render ~60 times per second during scrolling. This leads to
+     * significant CPU overhead and potential jank (frame drops).
+     *
+     * HOW:
+     * 1. Uses a 'ref' (heroRef) to bypass the React render cycle and update DOM nodes directly.
+     * 2. Throttles updates using 'requestAnimationFrame' (RAF) via 'requestRef' to sync with
+     *    the browser's refresh rate and avoid redundant calculations.
+     * 3. Attaches a passive scroll listener ({ passive: true }) to allow the browser to
+     *    optimize scroll fluidness independently of the JS execution.
+     * 4. Utilizes 'will-change: transform, opacity' to hint the browser for GPU acceleration.
+     *
+     * IMPACT:
+     * Reduces scroll-triggered re-renders from ~60-100 per sequence to ZERO.
+     */
+    const updateHeroStyles = () => {
+      if (heroRef.current) {
+        const scrollY = window.scrollY;
+        const opacity = Math.max(1 - scrollY / 400, 0);
+        const translateY = scrollY / 3;
 
-  const opacity = Math.max(1 - scrollY / 400, 0);
-  const translateY = scrollY / 3;
+        heroRef.current.style.opacity = opacity.toString();
+        heroRef.current.style.transform = `translateY(${translateY}px)`;
+      }
+      requestRef.current = null;
+    };
+
+    const handleScroll = () => {
+      if (requestRef.current === null) {
+        requestRef.current = requestAnimationFrame(updateHeroStyles);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    // Initial call to set styles correctly if page is loaded at a scroll position
+    updateHeroStyles();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (requestRef.current !== null) {
+        cancelAnimationFrame(requestRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="bg-background-light dark:bg-background-dark text-stone-900 dark:text-white font-display min-h-screen">
@@ -49,11 +90,9 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
             <div
-              className="flex flex-col gap-6 text-left max-w-2xl transition-all duration-75"
-              style={{
-                opacity: opacity,
-                transform: `translateY(${translateY}px)`
-              }}
+              ref={heroRef}
+              className="flex flex-col gap-6 text-left max-w-2xl"
+              style={{ willChange: 'transform, opacity' }}
             >
               <div className="inline-flex w-fit items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-900 dark:bg-orange-900/30 dark:text-orange-300">
                 <span className="relative flex h-2 w-2">
