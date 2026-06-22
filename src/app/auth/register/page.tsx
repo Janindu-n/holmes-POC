@@ -10,7 +10,10 @@ import { auth, db } from '@/lib/firebase';
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') || 'client';
+
+  // Whitelist roles to prevent privilege escalation via URL manipulation
+  const roleParam = searchParams.get('role');
+  const role = (roleParam === 'client' || roleParam === 'specialist') ? roleParam : 'client';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +25,13 @@ function RegisterForm() {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    // Enforce minimum password length for security
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      setLoading(false);
+      return;
+    }
 
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -37,8 +47,18 @@ function RegisterForm() {
       });
 
       router.push('/dashboard');
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create an account');
+    } catch (err: any) {
+      console.error('Registration error:', err);
+      // Map common Firebase errors to user-friendly messages without leaking internal info
+      if (err.code === 'auth/email-already-in-use') {
+        setError('This email is already registered. Please sign in or use a different email.');
+      } else if (err.code === 'auth/invalid-email') {
+        setError('Please enter a valid email address.');
+      } else if (err.code === 'auth/weak-password') {
+        setError('The password is too weak. Please use a stronger password.');
+      } else {
+        setError('An error occurred during registration. Please try again later.');
+      }
     } finally {
       setLoading(false);
     }
