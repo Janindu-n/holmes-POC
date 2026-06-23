@@ -1,0 +1,4 @@
+## 2025-07-20 - [Privilege Escalation and Info Leakage in Registration]
+**Vulnerability:** Role assignment was blindly trusted from a URL parameter (`?role=...`), allowing any user to register as an 'admin' or other unauthorized roles. Additionally, raw Firebase error messages were leaked to the UI, exposing account existence and internal state.
+**Learning:** Client-side registration flows that rely on URL parameters for metadata are highly susceptible to injection if not strictly whitelisted. Firebase Auth errors can also be used for account enumeration if not sanitized.
+**Prevention:** Always whitelist allowed roles on the client (and ideally enforce on the server/Firestore rules). Implement a generic error mapper to sanitize messages from external auth providers before displaying them to users.

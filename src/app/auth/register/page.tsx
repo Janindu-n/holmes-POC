@@ -6,11 +6,32 @@ import Link from 'next/link';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
+import { FirebaseError } from 'firebase/app';
+
+// Map Firebase Auth error codes to user-friendly messages to prevent info leakage
+const getFriendlyErrorMessage = (error: unknown) => {
+  if (error instanceof FirebaseError) {
+    switch (error.code) {
+      case 'auth/email-already-in-use':
+        return 'An account with this email already exists.';
+      case 'auth/invalid-email':
+        return 'Please provide a valid email address.';
+      case 'auth/weak-password':
+        return 'Password is too weak. Please use at least 8 characters.';
+      default:
+        return 'Failed to create an account. Please try again.';
+    }
+  }
+  return error instanceof Error ? error.message : 'An unexpected error occurred';
+};
 
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') || 'client';
+
+  // Role whitelisting to prevent privilege escalation via URL parameters
+  const rawRole = searchParams.get('role');
+  const role = (rawRole === 'client' || rawRole === 'specialist') ? rawRole : 'client';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +43,13 @@ function RegisterForm() {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    // Minimum password length validation
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long');
+      setLoading(false);
+      return;
+    }
 
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
@@ -38,7 +66,7 @@ function RegisterForm() {
 
       router.push('/dashboard');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to create an account');
+      setError(getFriendlyErrorMessage(err));
     } finally {
       setLoading(false);
     }
