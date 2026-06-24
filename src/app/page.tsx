@@ -1,21 +1,47 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 export default function Home() {
-  const [scrollY, setScrollY] = useState(0);
+
+  // BOLT PERFORMANCE OPTIMIZATION:
+  // Using useRef and requestAnimationFrame for scroll animations to bypass React re-renders.
+  // This prevents ~100+ re-renders during a typical scroll sequence.
+  const heroRef = useRef<HTMLDivElement>(null);
+  const requestRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollY(window.scrollY);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const updateStyles = () => {
+      if (heroRef.current) {
+        const scrollY = window.scrollY;
+        const opacity = Math.max(1 - scrollY / 400, 0);
+        const translateY = scrollY / 3;
 
-  const opacity = Math.max(1 - scrollY / 400, 0);
-  const translateY = scrollY / 3;
+        heroRef.current.style.opacity = opacity.toString();
+        heroRef.current.style.transform = `translateY(${translateY}px)`;
+      }
+      requestRef.current = null;
+    };
+
+    const handleScroll = () => {
+      if (requestRef.current === null) {
+        requestRef.current = requestAnimationFrame(updateStyles);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Initial call to set styles correctly if page starts scrolled
+    updateStyles();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (requestRef.current !== null) {
+        cancelAnimationFrame(requestRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="bg-background-light dark:bg-background-dark text-stone-900 dark:text-white font-display min-h-screen">
@@ -49,10 +75,10 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
             <div
-              className="flex flex-col gap-6 text-left max-w-2xl transition-all duration-75"
+              ref={heroRef}
+              className="flex flex-col gap-6 text-left max-w-2xl"
               style={{
-                opacity: opacity,
-                transform: `translateY(${translateY}px)`
+                willChange: 'transform, opacity'
               }}
             >
               <div className="inline-flex w-fit items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800 dark:border-orange-900 dark:bg-orange-900/30 dark:text-orange-300">
