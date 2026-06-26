@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { collection, query, where, onSnapshot, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -32,6 +32,16 @@ export default function ClientDashboard({ user }: ClientDashboardProps) {
 
     return () => unsubscribe();
   }, [user.uid]);
+
+  const activeJobsCount = useMemo(() =>
+    jobs.filter(j => j.status !== 'job_completed' && j.status !== 'cancelled').length,
+    [jobs]
+  );
+
+  const completedJobsCount = useMemo(() =>
+    jobs.filter(j => j.status === 'job_completed').length,
+    [jobs]
+  );
 
   return (
     <div className="flex flex-col gap-8">
@@ -108,11 +118,11 @@ export default function ClientDashboard({ user }: ClientDashboardProps) {
             <div className="space-y-4">
               <div className="flex justify-between items-center p-3 bg-stone-50 dark:bg-stone-800/50 rounded-lg">
                 <span className="text-sm text-stone-500">Active Requests</span>
-                <span className="font-bold text-stone-800 dark:text-white">{jobs.filter(j => j.status !== 'job_completed' && j.status !== 'cancelled').length}</span>
+                <span className="font-bold text-stone-800 dark:text-white">{activeJobsCount}</span>
               </div>
               <div className="flex justify-between items-center p-3 bg-stone-50 dark:bg-stone-800/50 rounded-lg">
                 <span className="text-sm text-stone-500">Completed Jobs</span>
-                <span className="font-bold text-stone-800 dark:text-white">{jobs.filter(j => j.status === 'job_completed').length}</span>
+                <span className="font-bold text-stone-800 dark:text-white">{completedJobsCount}</span>
               </div>
             </div>
           </section>
