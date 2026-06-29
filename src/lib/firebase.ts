@@ -24,8 +24,8 @@ const app: FirebaseApp | null = isConfigValid
 
 // Cast to correct types to satisfy TS, but these will be null if config is missing.
 // This is acceptable during build time as long as these are not called during SSR.
-const auth = (app ? getAuth(app) : null) as unknown as Auth;
-const db = (app ? getFirestore(app) : null) as unknown as Firestore;
+const auth = (app ? getAuth(app) : null) as Auth;
+const db = (app ? getFirestore(app) : null) as Firestore;
 
 // Initialize Analytics conditionally (it only works in the browser)
 let analytics: Analytics | undefined;
