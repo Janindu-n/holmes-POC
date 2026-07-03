@@ -1,0 +1,3 @@
+## 2026-07-03 - [Hero Scroll Performance Optimization]
+**Learning:** Using `useState` to track window scroll position for animations causes the entire component to re-render on every scroll tick. For high-performance scroll-linked animations, direct DOM manipulation via `useRef` and `requestAnimationFrame` is significantly more efficient, reducing re-renders from ~20+ per sequence to 0.
+**Action:** Always prefer `useRef` and imperative style updates for scroll-based visual effects. Remember to remove conflicting CSS transitions like `transition-all` which can cause jitter when paired with JS-driven animations.
