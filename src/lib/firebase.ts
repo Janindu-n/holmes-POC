@@ -22,10 +22,11 @@ const app: FirebaseApp | null = isConfigValid
   ? (getApps().length > 0 ? getApp() : initializeApp(firebaseConfig))
   : null;
 
-// Cast to correct types to satisfy TS, but these will be null if config is missing.
-// This is acceptable during build time as long as these are not called during SSR.
-const auth = (app ? getAuth(app) : null) as unknown as Auth;
-const db = (app ? getFirestore(app) : null) as unknown as Firestore;
+// Security: Explicitly handle null cases for Firebase services to ensure fail-secure behavior
+// and improved type safety. Using the typed 'Auth' and 'Firestore' objects instead of
+// casting through 'unknown' ensures that consumers are aware of potential nullability.
+const auth: Auth | null = app ? getAuth(app) : null;
+const db: Firestore | null = app ? getFirestore(app) : null;
 
 // Initialize Analytics conditionally (it only works in the browser)
 let analytics: Analytics | undefined;

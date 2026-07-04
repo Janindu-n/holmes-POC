@@ -49,6 +49,7 @@ export default function Dashboard() {
 
   const handleLogout = async () => {
     try {
+      if (!auth) return;
       await signOut(auth);
       router.push('/');
     } catch (error) {

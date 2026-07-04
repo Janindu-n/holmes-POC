@@ -10,7 +10,12 @@ import { auth, db } from '@/lib/firebase';
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const role = searchParams.get('role') || 'client';
+
+  // Security: Whitelist roles to prevent privilege escalation via URL manipulation.
+  // This ensures that users cannot register as 'admin' or other unauthorized roles
+  // by simply modifying the URL search parameters.
+  const rawRole = searchParams.get('role');
+  const role = (rawRole === 'specialist' || rawRole === 'client') ? rawRole : 'client';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,6 +29,9 @@ function RegisterForm() {
     setError('');
 
     try {
+      if (!auth || !db) {
+        throw new Error('Database or Authentication service is not available');
+      }
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       await updateProfile(userCredential.user, { displayName: name });
 
