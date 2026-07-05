@@ -1,0 +1,4 @@
+## 2025-05-21 - [Dashboard Auth Bypass Regression & Artifact Cleanup]
+**Vulnerability:** The /dashboard route regressed to an unprotected state, exposing mock job data. Additionally, local development logs (dev_server.log) were accidentally left in the root directory.
+**Learning:** Critical routes in Next.js 'use client' components frequently regress if not guarded and explicitly documented with 'Security:' comments. Development artifacts like `dev_server.log` must be deleted and background processes terminated before submission to prevent information leakage and repository pollution.
+**Prevention:** Re-implemented the authentication guard with a loading overlay and explicit null auth handling. Enforced artifact cleanup (log deletion and dev server termination) as part of the submission workflow.
